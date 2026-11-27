@@ -105,6 +105,8 @@ describe('assertSafeGrantTarget & containsPublicTestPhone', () => {
     '0901234567',
     '901234567',
     '901-234-567',
+    '+84901000002',
+    '0901000002',
     '   ',
   ])('blocks granting staff access to public test account or empty target: %s', (target) => {
     expect(() => assertSafeGrantTarget(target)).toThrow();

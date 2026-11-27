@@ -4,6 +4,9 @@ import { createHmac } from 'node:crypto';
 export const DEFAULT_STAGING_URL = 'https://sport-host-staging.web.app';
 export const TEST_PHONE = '901234567';
 export const TEST_OTP = '123456';
+/** Second public staging test phone: a plain player, never platformStaff. Spec 04 signs in with it. */
+export const NON_STAFF_PHONE = '901000002';
+export const NON_STAFF_OTP = '246810';
 
 export type NetFailure = {
   status: number;
@@ -101,7 +104,9 @@ export function assertSafeGrantTarget(rawTarget: string): string {
     throw new Error('STAGING_GRANT_TARGET must not be empty.');
   }
   const digits = trimmed.replace(/\D/g, '');
-  if (digits === TEST_PHONE || digits === `0${TEST_PHONE}` || digits === `84${TEST_PHONE}`) {
+  if (
+    [TEST_PHONE, NON_STAFF_PHONE].some((p) => digits === p || digits === `0${p}` || digits === `84${p}`)
+  ) {
     throw new Error(
       `Refusing to grant staff role to public test account (${trimmed}). Use a dedicated non-public throwaway account in STAGING_GRANT_TARGET.`,
     );

@@ -1,6 +1,8 @@
 import process from 'node:process';
 import { expect, type Page, type TestInfo } from '@playwright/test';
 import {
+  NON_STAFF_OTP,
+  NON_STAFF_PHONE,
   TEST_OTP,
   TEST_PHONE,
   assertSafeGrantTarget,
@@ -13,6 +15,8 @@ import {
 } from './guard';
 
 export {
+  NON_STAFF_OTP,
+  NON_STAFF_PHONE,
   TEST_OTP,
   TEST_PHONE,
   assertSafeGrantTarget,
@@ -131,18 +135,18 @@ export async function expectRendered(page: Page) {
     .toBeGreaterThan(20);
 }
 
-/** Phone OTP sign-in through the real UI with the public staging test account. */
-export async function signInPhone(page: Page) {
+/** Phone OTP sign-in through the real UI. Defaults to the public staging test account (a staff owner); pass the non-staff pair for guard specs. */
+export async function signInPhone(page: Page, phone = TEST_PHONE, otp = TEST_OTP) {
   await page.goto('/signin');
-  await page.getByPlaceholder('901 234 567').fill(TEST_PHONE);
+  await page.getByPlaceholder('901 234 567').fill(phone);
   await page.getByRole('button', { name: 'Nhận mã OTP' }).click();
-  await page.getByPlaceholder('6 chữ số').fill(TEST_OTP);
+  await page.getByPlaceholder('6 chữ số').fill(otp);
   await page.getByRole('button', { name: 'Xác nhận' }).click();
-  await finishOnboarding(page);
+  await finishOnboarding(page, phone);
 }
 
 /** After auth: complete profile if truly missing, accept LegalGate if shown, then wait for /home shell. */
-async function finishOnboarding(page: Page) {
+async function finishOnboarding(page: Page, ownPhone = TEST_PHONE) {
   const deadline = Date.now() + 45_000;
   let collectPhoneSince: number | null = null;
 
@@ -177,7 +181,7 @@ async function finishOnboarding(page: Page) {
           }
           const phone = page.getByPlaceholder('912 345 678');
           if ((await phone.isVisible()) && !(await phone.inputValue({ timeout: 2_000 }))) {
-            await phone.fill(`+84${TEST_PHONE}`, { timeout: 2_000 });
+            await phone.fill(`+84${ownPhone}`, { timeout: 2_000 });
           }
           await page.getByTestId('collect-phone-consent-checkbox').check({ timeout: 2_000 });
           await page.getByTestId('collect-phone-submit').click({ timeout: 2_000 });

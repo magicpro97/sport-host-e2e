@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
-import { expectRendered, signInPhone, waitForStaffProfileResponse, watch } from './helpers';
+import { NON_STAFF_OTP, NON_STAFF_PHONE, expectRendered, signInPhone, waitForStaffProfileResponse, watch } from './helpers';
 
 test.describe('staging staff guard', () => {
   test('staging staff guard: non-staff cannot see /admin; phone-only has no 2FA row', async ({ page }, info) => {
     const w = await watch(page);
-    await signInPhone(page);
+    await signInPhone(page, NON_STAFF_PHONE, NON_STAFF_OTP);
 
     // StaffGuard: getMyStaffProfile -> staff null -> <Navigate to /home>.
     const adminStaffRes = await waitForStaffProfileResponse(page, () => page.goto('/admin'));
     expect(adminStaffRes.status, 'getMyStaffProfile on /admin must return 200').toBe(200);
-    expect(adminStaffRes.result?.staff ?? null, 'public test account must not be staff').toBeNull();
+    expect(adminStaffRes.result?.staff ?? null, 'non-staff test account must not be staff').toBeNull();
     await expect(page).toHaveURL(/\/home$/);
     await expect(page.getByTestId('admin-tab-users')).toHaveCount(0);
     await expectRendered(page);
