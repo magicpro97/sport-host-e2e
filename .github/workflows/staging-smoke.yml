@@ -1,0 +1,46 @@
+name: staging-smoke
+
+# Only schedule + manual. NEVER add pull_request / pull_request_target / workflow_run:
+# the job holds staging credentials.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      STAGING_APPCHECK_DEBUG_TOKEN: ${{ secrets.STAGING_APPCHECK_DEBUG_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npx playwright install --with-deps chromium
+      - name: Staging smoke (01-04)
+        if: env.STAGING_APPCHECK_DEBUG_TOKEN != ''
+        # 05-mfa-enroll is manual-gated + destructive: never run here.
+        # Trace/screenshot/video stay off (E2E_TRACE unset). No artifacts uploaded.
+        run: npx playwright test -c e2e-staging/staging.config.ts 01-health 02-auth 03-player-flows 04-staff-guard
+        env:
+          STAGING_STAFF_EMAIL: ${{ secrets.STAGING_STAFF_EMAIL }}
+          STAGING_STAFF_PASSWORD: ${{ secrets.STAGING_STAFF_PASSWORD }}
+          STAGING_TOTP_SECRET: ${{ secrets.STAGING_TOTP_SECRET }}
+      - name: Skipped (no App Check debug token)
+        if: env.STAGING_APPCHECK_DEBUG_TOKEN == ''
+        run: echo "::warning::STAGING_APPCHECK_DEBUG_TOKEN not set; smoke run skipped (App Check rejects headless Chrome)."

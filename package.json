@@ -1,0 +1,16 @@
+{
+  "name": "sport-host-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e:staging": "playwright test -c e2e-staging/staging.config.ts",
+    "test:unit": "vitest run e2e-staging/guard.test.ts",
+    "typecheck": "tsc -p e2e-staging/tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0",
+    "@types/node": "^24.12.3",
+    "typescript": "~6.0.2",
+    "vitest": "^4.1.11"
+  }
+}
