@@ -121,7 +121,7 @@ export function containsPublicTestPhone(text: string): boolean {
 
 /**
  * True when a Google OAuth popup URL requests `prompt=select_account`, either as the
- * Google query parameter or inside the auth handler's `customParameters` value.
+ * Google query parameter or as `prompt` in the auth handler's JSON `customParameters`.
  * Malformed URLs return false so the popup assertion cannot pass vacuously.
  */
 export function popupHasSelectAccount(url: string): boolean {
@@ -133,7 +133,18 @@ export function popupHasSelectAccount(url: string): boolean {
   }
   if (parsed.searchParams.get('prompt') === 'select_account') return true;
   const customParameters = parsed.searchParams.get('customParameters');
-  return customParameters !== null && customParameters.includes('select_account');
+  if (customParameters === null) return false;
+  try {
+    const custom: unknown = JSON.parse(customParameters);
+    return (
+      typeof custom === 'object' &&
+      custom !== null &&
+      'prompt' in custom &&
+      custom.prompt === 'select_account'
+    );
+  } catch {
+    return false;
+  }
 }
 
 /** Resolves the public App Check reCAPTCHA site key from env without hardcoding. */
