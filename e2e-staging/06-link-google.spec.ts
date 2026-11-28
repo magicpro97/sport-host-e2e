@@ -22,6 +22,11 @@ test.describe('staging link google', () => {
       await route.abort();
     });
 
+    // Panel is closed by default: open the "Liên kết Google" row first.
+    const row = page.getByTestId('account-row-google');
+    await expect(row, 'BLOCKER link google: account-row-google missing (phone provider expected)').toBeVisible();
+    await row.click();
+
     const linkButton = page.getByTestId('account-link-google');
     await expect(linkButton, 'BLOCKER link google: account-link-google button missing').toBeVisible();
 
