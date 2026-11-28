@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { expectRendered, signInPhone, watch } from './helpers';
 
+// Headroom: this spec measures 84-90s against the 90s config timeout. Staging run
+// 46088835738 failed twice at 90s; run 46048781960 was borderline. 150s only for this file.
+test.setTimeout(150_000);
+
 test.describe('staging player', () => {
   test('staging player: search, venue, favourite, account, clubs, notifications, messages', async ({ page }, info) => {
     const w = await watch(page);

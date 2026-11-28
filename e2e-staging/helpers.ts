@@ -105,13 +105,20 @@ export async function watch(page: Page) {
   };
 }
 
-/** Captures the `getMyStaffProfile` callable POST triggered by an action or navigation. */
+/** Captures the `getMyStaffProfile` request: a `miscCommands` POST (ADR 0014) or the legacy direct callable URL. */
 export async function waitForStaffProfileResponse(
   page: Page,
   trigger: () => Promise<unknown>,
 ): Promise<StaffProfileResponse> {
   const respPromise = page.waitForResponse(
-    (res) => /getmystaffprofile/i.test(res.url()) && res.request().method() === 'POST',
+    (res) => {
+      if (res.request().method() !== 'POST') return false;
+      const url = res.url();
+      if (/misccommands/i.test(url)) {
+        return (res.request().postData() ?? '').includes('getMyStaffProfile');
+      }
+      return /getmystaffprofile/i.test(url);
+    },
     { timeout: 30_000 },
   );
   await trigger();

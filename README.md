@@ -5,7 +5,7 @@ Playwright smoke suite for Playessa. It tests ONLY the deployed staging site (`h
 A hostname allowlist (`e2e-staging/guard.ts`) refuses to run against production hosts. See `e2e-staging/README.md` for specs, env vars and secret hygiene.
 
 ## CI
-`.github/workflows/staging-smoke.yml` runs every 6h (`schedule`) and on `workflow_dispatch`, on `ubuntu-latest`. It runs specs 01-04 only. `05-mfa-enroll` is manual-gated and destructive: never run in CI, and `STAGING_ALLOW_DESTRUCTIVE_ENROLL` is never set. Trace/screenshot/video are off and no artifacts are uploaded.
+`.github/workflows/staging-smoke.yml` runs every 6h (`schedule`) and on `workflow_dispatch`, on `ubuntu-latest`. It runs specs 01-04 and 06. `05-mfa-enroll` is manual-gated and destructive: never run in CI, and `STAGING_ALLOW_DESTRUCTIVE_ENROLL` is never set. Trace/screenshot/video are off and no artifacts are uploaded.
 
 ### Repo secrets (Settings > Secrets and variables > Actions)
 | name | needed for |
@@ -15,7 +15,7 @@ A hostname allowlist (`e2e-staging/guard.ts`) refuses to run against production 
 | `STAGING_STAFF_PASSWORD` | optional, same account |
 | `STAGING_TOTP_SECRET` | optional, same account |
 
-Specs 01-04 use the public phone test account and currently read none of the staff secrets; they are wired for future staff checks.
+Specs 01-04 and 06 use the public phone test accounts and currently read none of the staff secrets; they are wired for future staff checks.
 
 ## Local run
 ```

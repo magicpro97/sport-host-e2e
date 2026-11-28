@@ -4,6 +4,7 @@ import {
   assertSafeGrantTarget,
   containsPublicTestPhone,
   filterBlockingFailures,
+  popupHasSelectAccount,
   redactSensitiveText,
   resolveAppCheckSiteKey,
   resolveCaptureOptions,
@@ -171,4 +172,41 @@ describe('totp', () => {
       expect(() => totp(badSecret, 59 * 1000)).toThrow();
     },
   );
+});
+
+describe('popupHasSelectAccount', () => {
+  it('detects prompt=select_account in the Google OAuth query', () => {
+    expect(
+      popupHasSelectAccount(
+        'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&prompt=select_account',
+      ),
+    ).toBe(true);
+  });
+
+  it('detects select_account inside handler customParameters', () => {
+    const customParameters = JSON.stringify({ prompt: 'select_account' });
+    expect(
+      popupHasSelectAccount(
+        `https://sport-host-staging.web.app/__/auth/handler?customParameters=${encodeURIComponent(customParameters)}`,
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects prompt=consent', () => {
+    expect(
+      popupHasSelectAccount(
+        'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&prompt=consent',
+      ),
+    ).toBe(false);
+  });
+
+  it('rejects a URL without a prompt parameter', () => {
+    expect(
+      popupHasSelectAccount('https://accounts.google.com/o/oauth2/v2/auth?client_id=x'),
+    ).toBe(false);
+  });
+
+  it('rejects a malformed URL', () => {
+    expect(popupHasSelectAccount('not a url')).toBe(false);
+  });
 });

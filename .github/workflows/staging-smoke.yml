@@ -32,11 +32,11 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npx playwright install --with-deps chromium
-      - name: Staging smoke (01-04)
+      - name: Staging smoke (01-04, 06)
         if: env.STAGING_APPCHECK_DEBUG_TOKEN != ''
         # 05-mfa-enroll is manual-gated + destructive: never run here.
         # Trace/screenshot/video stay off (E2E_TRACE unset). No artifacts uploaded.
-        run: npx playwright test -c e2e-staging/staging.config.ts 01-health 02-auth 03-player-flows 04-staff-guard
+        run: npx playwright test -c e2e-staging/staging.config.ts 01-health 02-auth 03-player-flows 04-staff-guard 06-link-google
         env:
           STAGING_STAFF_EMAIL: ${{ secrets.STAGING_STAFF_EMAIL }}
           STAGING_STAFF_PASSWORD: ${{ secrets.STAGING_STAFF_PASSWORD }}
