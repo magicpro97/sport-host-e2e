@@ -4,6 +4,7 @@ import {
   assertSafeGrantTarget,
   containsPublicTestPhone,
   filterBlockingFailures,
+  popupHasSelectAccount,
   redactSensitiveText,
   resolveAppCheckSiteKey,
   resolveCaptureOptions,
@@ -171,4 +172,62 @@ describe('totp', () => {
       expect(() => totp(badSecret, 59 * 1000)).toThrow();
     },
   );
+});
+
+describe('popupHasSelectAccount', () => {
+  it('detects prompt=select_account in the Google OAuth query', () => {
+    expect(
+      popupHasSelectAccount(
+        'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&prompt=select_account',
+      ),
+    ).toBe(true);
+  });
+
+  it('detects select_account inside handler customParameters', () => {
+    const customParameters = JSON.stringify({ prompt: 'select_account' });
+    expect(
+      popupHasSelectAccount(
+        `https://sport-host-staging.web.app/__/auth/handler?customParameters=${encodeURIComponent(customParameters)}`,
+      ),
+    ).toBe(true);
+  });
+
+  it('rejects prompt=consent', () => {
+    expect(
+      popupHasSelectAccount(
+        'https://accounts.google.com/o/oauth2/v2/auth?client_id=x&prompt=consent',
+      ),
+    ).toBe(false);
+  });
+
+  it('rejects a URL without a prompt parameter', () => {
+    expect(
+      popupHasSelectAccount('https://accounts.google.com/o/oauth2/v2/auth?client_id=x'),
+    ).toBe(false);
+  });
+
+  it('rejects a malformed URL', () => {
+    expect(popupHasSelectAccount('not a url')).toBe(false);
+  });
+
+  const handler = (customParameters: string) =>
+    `https://sport-host-staging.web.app/__/auth/handler?customParameters=${encodeURIComponent(customParameters)}`;
+
+  it('accepts select_account among other customParameters keys', () => {
+    expect(popupHasSelectAccount(handler('{"prompt":"select_account","login_hint":"x"}'))).toBe(
+      true,
+    );
+  });
+
+  it('rejects customParameters with prompt=consent', () => {
+    expect(popupHasSelectAccount(handler('{"prompt":"consent"}'))).toBe(false);
+  });
+
+  it('rejects select_account under a non-prompt customParameters key', () => {
+    expect(popupHasSelectAccount(handler('{"foo":"select_account"}'))).toBe(false);
+  });
+
+  it('rejects non-JSON customParameters', () => {
+    expect(popupHasSelectAccount(handler('select_account'))).toBe(false);
+  });
 });

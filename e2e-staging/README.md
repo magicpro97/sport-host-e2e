@@ -36,6 +36,7 @@ Playwright `trace`, `screenshot`, and `video` default to `off` so `STAGING_APPCH
 - `staging player` (03): search lists venues, favourite toggle pinned by `data-testid` and restored in `try/finally`, venue page, favourites/account/clubs/notifications/messages.
 - `staging staff guard` (04): non-staff `/admin` awaits `getMyStaffProfile` (200, `staff: null`) and redirects to `/home`; phone-only account has no "Xác thực 2 bước" row (`canEnrollTotp`).
 - `staging mfa enroll (manual-gated)` (05): separate un-enrolled vs enrolled staff tests plus dedicated `STAGING_GRANT_TARGET` `support_agent` grant test.
+- `staging link google` (06): non-staff account (`901000002`) opens the Google link popup and asserts `prompt=select_account` in the captured `accounts.google.com` URL or the popup URL (Google OAuth requests are aborted; no Google credentials). Closing the popup must leave the button enabled and the account unlinked; `popupHasSelectAccount` is unit-tested in `guard.test.ts` (including cases where it returns false).
 
 ## Blocker definition
 Any of: callable HTTP >= 400 or App Check failure not in `allow`; blank screen or fallback to `/`; console `pageerror`; App Check site key missing from bundle; auth failure (never reaching `/home` with visible nav). Each failing assertion message starts with `BLOCKER`.
