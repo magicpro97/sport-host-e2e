@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_STAGING_URL,
+  STAGING_LOCALE,
   assertSafeGrantTarget,
   containsPublicTestPhone,
   filterBlockingFailures,
@@ -11,6 +12,7 @@ import {
   resolveStagingBaseUrl,
   totp,
 } from './guard';
+import stagingConfig from './staging.config';
 
 describe('resolveStagingBaseUrl', () => {
   it('defaults to sport-host-staging when unset or blank', () => {
@@ -229,5 +231,18 @@ describe('popupHasSelectAccount', () => {
 
   it('rejects non-JSON customParameters', () => {
     expect(popupHasSelectAccount(handler('select_account'))).toBe(false);
+  });
+});
+
+describe('staging.config locale', () => {
+  it('pins a Vietnamese browser locale so the Vietnamese selectors match', () => {
+    expect(STAGING_LOCALE.toLowerCase().startsWith('vi')).toBe(true);
+    expect(stagingConfig.use?.locale).toBe(STAGING_LOCALE);
+  });
+
+  it('no project overrides the locale', () => {
+    for (const project of stagingConfig.projects ?? []) {
+      expect(project.use?.locale ?? STAGING_LOCALE, `project ${project.name}`).toBe(STAGING_LOCALE);
+    }
   });
 });
