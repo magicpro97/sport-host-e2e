@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import process from 'node:process';
-import { resolveCaptureOptions, resolveStagingBaseUrl } from './guard';
+import { STAGING_LOCALE, resolveCaptureOptions, resolveStagingBaseUrl } from './guard';
 
 const baseURL = resolveStagingBaseUrl(process.env.STAGING_URL);
 const capture = resolveCaptureOptions(process.env);
@@ -18,6 +18,12 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: './report' }]],
   use: {
     baseURL,
+    // The app picks its language from navigator.languages when no choice is
+    // saved (sport-host #276, 2026-12-04). Headless Chromium on ubuntu-24.04
+    // reports en-US, so staging rendered in English and every Vietnamese
+    // selector ('Đăng nhập', 'Nhận mã OTP') failed. Pin vi-VN, the same as
+    // sport-host's own web/playwright.config.ts.
+    locale: STAGING_LOCALE,
     trace: capture.trace,
     screenshot: capture.screenshot,
     video: capture.video,

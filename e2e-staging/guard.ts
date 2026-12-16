@@ -2,6 +2,8 @@ import { Buffer } from 'node:buffer';
 import { createHmac } from 'node:crypto';
 
 export const DEFAULT_STAGING_URL = 'https://sport-host-staging.web.app';
+/** Browser locale for every staging spec: the specs match Vietnamese UI text. */
+export const STAGING_LOCALE = 'vi-VN';
 export const TEST_PHONE = '901234567';
 export const TEST_OTP = '123456';
 /** Second public staging test phone: a plain player, never platformStaff. Spec 04 signs in with it. */
